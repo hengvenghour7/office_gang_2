@@ -27,7 +27,6 @@ enum GameState {
 };
 typedef struct Game {
     bool isMultiplayer;
-    int onlineID;
     ServerPackage serverPackage;
     Player player;
     OnlinePlayer otherPlayers[MAX_PLAYERS];

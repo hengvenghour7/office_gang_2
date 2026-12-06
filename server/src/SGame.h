@@ -4,6 +4,7 @@
 #include "SCharacter.h"
 
 #define MAX_PLAYERS 20
+
 typedef struct SGame {
     SCharacter allPlayers[MAX_PLAYERS];
 } SGame;

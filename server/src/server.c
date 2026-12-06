@@ -12,12 +12,14 @@
 #include <stdlib.h>
 
 #include "SGame.h"
+#include "STime.h"
 
 int status;
 struct addrinfo hints;
 struct addrinfo *servinfo;
 struct sockaddr_storage their_addr;
 socklen_t addr_size;
+double timeInterval = 1/60;
 
 int main (void) {
 
@@ -26,6 +28,7 @@ int main (void) {
     hints.ai_socktype = SOCK_DGRAM;
     char buf[100];
     int onlineID = 1;
+    double lastServerTime = getServerTime();
 
     SGame game = createGame();
 
@@ -42,6 +45,15 @@ int main (void) {
     {
         /* code */
         // int new_fd = accept(sockfd, (struct sockaddr *)&their_addr, &addr_size);
+        double currentServerTime = getServerTime();
+        double deltaTime = currentServerTime - lastServerTime;
+        lastServerTime = currentServerTime;
+        timeInterval += deltaTime;
+        if (timeInterval > 0.1)
+        {
+            printf("tt %f\n", timeInterval);
+            timeInterval = 0.0;
+        }   
         addr_size = sizeof their_addr;
             int yes = 1;
             int bytes_sent;
@@ -53,43 +65,51 @@ int main (void) {
             if (strcmp(buf, "initial_connection") == 0) {
                 printf("new connection established\n");
                 addSPlayer(&game, onlineID);
-                onlineID++;
                 
-                char* gameData = getGameDataAsString(&game);
+                char* tempData = getGameDataAsString(&game);
+                char* gameData = malloc(2080);
+                gameData[0] = '\0';
+                addIntToString(gameData, onlineID);
+                strcat(gameData, ",");
+                strcat(gameData, tempData);
                 printf("%s \n", gameData);
                 buf[0] = ' ';
+                // printf("ggg %s\n", gameData);
                 bytes_sent = sendto(sockfd, gameData, 100, 0, 
                 (struct sockaddr *)&their_addr,
                 addr_size
-            );
+                );
+                free(tempData);
+                free(gameData);
+                onlineID++;
             }
             else
             {
-                // char* str = malloc(100);
-                // strcpy(str, buf);
-                // char* myPtr = strtok(str, ",");
-                // while (myPtr != NULL)
-                // {
-                //     int temp_id, x, y;
-                //     temp_id = atoi(myPtr);
-                //     myPtr = strtok(NULL, ",");
-                //     if (myPtr == NULL) break;
-                //     x = atoi(myPtr);
-                //     myPtr = strtok(NULL, ",");
-                //     if (myPtr == NULL) break;
-                //     y = atoi(myPtr);
-                //     myPtr = strtok(NULL, ",");
-                //     updateSPlayers(&game, temp_id, x, y);
-                // }
-                // // free(str);
-                // // printf("received playerrr %s \n", buf);
-                // char* gameData2 = getGameDataAsString(&game);
-                // bytes_sent = sendto(sockfd, gameData2, 100, 0, 
-                //     (struct sockaddr *)&their_addr,
-                //     addr_size
-                // );
+                char* str = malloc(100);
+                strcpy(str, buf);
+                char* myPtr = strtok(str, ",");
+                while (myPtr != NULL)
+                {
+                    int temp_id, x, y;
+                    temp_id = atoi(myPtr);
+                    myPtr = strtok(NULL, ",");
+                    if (myPtr == NULL) break;
+                    x = atoi(myPtr);
+                    myPtr = strtok(NULL, ",");
+                    if (myPtr == NULL) break;
+                    y = atoi(myPtr);
+                    myPtr = strtok(NULL, ",");
+                    updateSPlayers(&game, temp_id, x, y);
+                }
+                // free(str);
+                // printf("received playerrr %s \n", buf);
+                char* gameData2 = getGameDataAsString(&game);
+                bytes_sent = sendto(sockfd, gameData2, 100, 0, 
+                    (struct sockaddr *)&their_addr,
+                    addr_size
+                );
                 // printf("dd %s \n", gameData2);
-                // free(gameData2);
+                free(gameData2);
             }
     }
     

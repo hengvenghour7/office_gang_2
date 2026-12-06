@@ -84,26 +84,30 @@ void initMultiplayer(Game* game)
 
     printf("testttting game socket %s\n", serverPackage->buf);
 
-    struct timeval tv;
-    tv.tv_sec = 5;
-    tv.tv_usec = 0;
+    // struct timeval tv;
+    // tv.tv_sec = 5;
+    // tv.tv_usec = 0;
 
-    setsockopt(
-        serverPackage->socketfd,
-        SOL_SOCKET,
-        SO_RCVTIMEO,
-        &tv,
-        sizeof(tv)
-    );
-    int bytesReceived = recv(serverPackage->socketfd, serverPackage->buf, 100 -1, 0);
-    if (bytesReceived > 0) {
-        serverPackage->buf[bytesReceived] = '\0';
+    // setsockopt(
+    //     serverPackage->socketfd,
+    //     SOL_SOCKET,
+    //     SO_RCVTIMEO,
+    //     &tv,
+    //     sizeof(tv)
+    // );
+    // int bytesReceived = recv(serverPackage->socketfd, serverPackage->buf, 100 -1, 0);
+    if (numBytes > 0) {
+        serverPackage->buf[numBytes] = '\0';
         char* str = malloc(100);
         strcpy(str, serverPackage->buf);
         char* myPtr = strtok(str, ",");
+        int temp_id = atoi(myPtr);
+        game->player.onlineID = temp_id;
         while (myPtr != NULL)
         {
-            int temp_id, x, y;
+            myPtr = strtok(NULL, ",");
+            if (myPtr == NULL) break;
+            int temp_id2, x, y;
             temp_id = atoi(myPtr);
             myPtr = strtok(NULL, ",");
             if (myPtr == NULL) break;
@@ -115,7 +119,7 @@ void initMultiplayer(Game* game)
             addGamePlayer(game, temp_id, x, y);
             // updatePlayers(game, temp_id, x, y);
         }
-        printf("yyy %s\n", str);
+        printf("yyy %s\n", serverPackage->buf);
         }
 }
 char* getGameDataAsString(Game* game)
@@ -123,11 +127,10 @@ char* getGameDataAsString(Game* game)
     char* s = malloc(2048);
     s[0] = '\0';
     int index = 0;
-    addIntToString(s, game->onlineID);
+    char * d = getPlayerDataAsString(&game->player);
+    strcat(s, d);
+    free(d);
     strcat(s,",");
-    addIntToString(s, game->player.character.characterPos.x);
-    strcat(s,",");
-    addIntToString(s, game->player.character.characterPos.y);
     return s;
 }
 void multiPlayerTick(Game* game)
@@ -135,7 +138,7 @@ void multiPlayerTick(Game* game)
     ServerPackage* serverPackage = &game->serverPackage;
     char* gameData = getGameDataAsString(game);
     int Bytessend = send(serverPackage->socketfd, gameData, 100 -1, 0);
-    // printf("data %s \n", gameData);
+    printf("data %s \n", gameData);
     free(gameData);
     
     int bytesReceived = recv(serverPackage->socketfd, serverPackage->buf, 100 -1, 0);
@@ -156,7 +159,8 @@ void multiPlayerTick(Game* game)
             y = atoi(myPtr);
             myPtr = strtok(NULL, ",");
             addGamePlayer(game, temp_id, x, y);
-            // updatePlayers(game, temp_id, x, y);
+            updatePlayers(game, temp_id, x, y);
+            printf("jjkk %s\n",serverPackage->buf);
         }
         // printf("%s\n", str);
         free(str);
@@ -175,19 +179,18 @@ void addGamePlayer(Game* game, int onlineID, int x, int y)
     int i = 0;
     while (i < MAX_PLAYERS)
     {
-        if (game->onlineID == onlineID || game->otherPlayers[i].onlineID == onlineID) return;
+        if (game->player.onlineID == onlineID || game->otherPlayers[i].player.onlineID == onlineID) return;
         if (!game->otherPlayers[i].isActive)
         {
             game->otherPlayers[i] = (OnlinePlayer){
                 .isActive = true,
-                .onlineID = onlineID,
                 .player = createPlayer(
-                    "../resources/character.png", 
+                    "../resources/character.png",
                     (Rectangle){50, 100, 20, 20},
                     (Vector2){x, y}
                 )
             };
-            printf("new player added %d\n", onlineID);
+            game->otherPlayers[i].player.onlineID = onlineID;
             return;
         }
         i++;
@@ -195,7 +198,7 @@ void addGamePlayer(Game* game, int onlineID, int x, int y)
 }
 void updatePlayers(Game* game, int onlineID, int x, int y)
 {
-    if (game->onlineID == onlineID)
+    if (game->player.onlineID == onlineID)
     {
         game->player.character.characterPos.x = x;
         game->player.character.characterPos.y = y;
@@ -205,7 +208,7 @@ void updatePlayers(Game* game, int onlineID, int x, int y)
     while (i < MAX_PLAYERS)
     {
         OnlinePlayer* currentP = &game->otherPlayers[i];
-        if (!currentP->isActive || currentP->onlineID != onlineID){
+        if (!currentP->isActive || currentP->player.onlineID != onlineID){
             i++;
             continue;
         }
