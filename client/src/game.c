@@ -37,7 +37,7 @@ void gameTick(void* self)
         float deltaTime = GetFrameTime();
         game->world.draw(&game->world);
         game->player.character.drawing.draw(&game->player.character);
-        game->player.character.tick(&game->player.character, deltaTime);
+        game->player.character.tick(&game->player, deltaTime);
         if (game->isMultiplayer)
         {
             int i = 0;

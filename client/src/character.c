@@ -106,7 +106,7 @@ void playerTick(void* self, float deltaTime)
         player->character.updateTime = 0;
     }
 
-    player->character.updateAnimation(player, isUpdateTime);
+    player->character.updateAnimation(&player->character, isUpdateTime);
     if (IsKeyDown(KEY_D))
     {
         direction->x = 1;
