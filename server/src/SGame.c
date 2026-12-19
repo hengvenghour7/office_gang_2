@@ -49,7 +49,7 @@ void addSPlayer(SGame* game, int onlineID)
         i++;
     }
 }
-void updateSPlayers(SGame* game, int onlineID, int x, int y)
+void updateSPlayers(SGame* game, int onlineID, int x, int y, double timeStamp)
 {
     int i = 0;
     while (i < MAX_PLAYERS)
@@ -59,8 +59,22 @@ void updateSPlayers(SGame* game, int onlineID, int x, int y)
             i++;
             continue;
         }
-        p->pos.x = x;
-        p->pos.y = y;
+        p->pos.x = p->pos.x + x * 10;
+        p->pos.y = p->pos.y + y * 10;
         i++;
+        // PlayerHistory* p_history = &p->playerHistory;
+        // p_history->currentIndex = p_history->currentIndex++;
+        // p_history->history[p_history->currentIndex] = 
+        // (PlayerSnapshot){
+        //     .pos = (SVector2){x, y}, 
+        //     .timeStamp = timeStamp
+        // };
+        // if (p_history->currentIndex > HISTORY_SIZE)
+        // {
+        //     p_history->currentIndex = 0;
+        // } else {
+        //     p_history->currentIndex = p_history->currentIndex++;
+        // }
+        printf("time stamp updated");
     }
 }

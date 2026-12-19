@@ -11,6 +11,7 @@ Character createCharacter (const char* textureSrc, Rectangle srcDimension, Vecto
         .drawing.draw = drawCharacter,
         .texture = LoadTexture(textureSrc),
         .characterPos = pos,
+        .onlineTargetPos = (Vector2){0},
         .initialColumn = 0,
         .currentColumn = character.initialColumn,
         .row = 0,

@@ -49,11 +49,7 @@ int main (void) {
         double deltaTime = currentServerTime - lastServerTime;
         lastServerTime = currentServerTime;
         timeInterval += deltaTime;
-        if (timeInterval > 0.1)
-        {
-            printf("tt %f\n", timeInterval);
-            timeInterval = 0.0;
-        }   
+         
         addr_size = sizeof their_addr;
             int yes = 1;
             int bytes_sent;
@@ -85,23 +81,30 @@ int main (void) {
             }
             else
             {
-                char* str = malloc(100);
-                strcpy(str, buf);
-                char* myPtr = strtok(str, ",");
-                while (myPtr != NULL)
+                
+                if (timeInterval > 0.2)
                 {
-                    int temp_id, x, y;
-                    temp_id = atoi(myPtr);
-                    myPtr = strtok(NULL, ",");
-                    if (myPtr == NULL) break;
-                    x = atoi(myPtr);
-                    myPtr = strtok(NULL, ",");
-                    if (myPtr == NULL) break;
-                    y = atoi(myPtr);
-                    myPtr = strtok(NULL, ",");
-                    updateSPlayers(&game, temp_id, x, y);
+                    char* str = malloc(100);
+                    strcpy(str, buf);
+                    printf("recieved dddd %s \n", buf);
+                    char* myPtr = strtok(str, ",");
+                    while (myPtr != NULL)
+                    {
+                            // printf("tt %f\n", timeInterval);
+                            timeInterval = 0.0;
+                            int temp_id, x, y;
+                            temp_id = atoi(myPtr);
+                            myPtr = strtok(NULL, ",");
+                            if (myPtr == NULL) break;
+                            x = atoi(myPtr);
+                            myPtr = strtok(NULL, ",");
+                            if (myPtr == NULL) break;
+                            y = atoi(myPtr);
+                            myPtr = strtok(NULL, ",");
+                            updateSPlayers(&game, temp_id, x, y, currentServerTime);
+                        }
+                        // free(str);
                 }
-                // free(str);
                 // printf("received playerrr %s \n", buf);
                 char* gameData2 = getGameDataAsString(&game);
                 bytes_sent = sendto(sockfd, gameData2, 100, 0, 

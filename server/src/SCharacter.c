@@ -8,6 +8,7 @@ SCharacter createCharacter(int onlineID, SVector2 pos, bool isActive)
         .onlineID = onlineID,
         .isActive = isActive,
         .pos = pos,
+        .playerHistory = (PlayerHistory){0}
     };
     return character;
 };

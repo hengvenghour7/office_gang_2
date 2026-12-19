@@ -20,6 +20,7 @@ typedef struct Character {
     Drawing drawing;
     Texture2D texture;
     Vector2 characterPos;
+    Vector2 onlineTargetPos;
     Vector2 characterScreenPos;
     Vector2 direction;
     enum CharacterState characterState;

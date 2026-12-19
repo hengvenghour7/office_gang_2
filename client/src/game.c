@@ -1,5 +1,6 @@
 #include "game.h"
-#include "raylib.h"
+#include <raylib.h>
+#include <raymath.h>
 #include <fcntl.h>
 #include <errno.h>
 #include <string.h>
@@ -200,8 +201,11 @@ void updatePlayers(Game* game, int onlineID, int x, int y)
 {
     if (game->player.onlineID == onlineID)
     {
-        game->player.character.characterPos.x = x;
-        game->player.character.characterPos.y = y;
+        game->player.character.onlineTargetPos = (Vector2){x, y};
+        Vector2 transitionPos = Vector2Scale(Vector2Subtract(game->player.character.onlineTargetPos, game->player.character.characterPos), 0.15);
+        game->player.character.characterPos = Vector2Add(game->player.character.characterPos, transitionPos);
+        // game->player.character.characterPos.x = x;
+        // game->player.character.characterPos.y = y;
         return;
     }
     int i = 0;
@@ -212,7 +216,9 @@ void updatePlayers(Game* game, int onlineID, int x, int y)
             i++;
             continue;
         }
-        currentP->player.character.characterPos.x = x;
+        currentP->player.character.onlineTargetPos = (Vector2){x, y};
+        Vector2 transitionPos = Vector2Scale(Vector2Subtract(currentP->player.character.onlineTargetPos, currentP->player.character.characterPos), 0.5);
+        currentP->player.character.characterPos = Vector2Add(currentP->player.character.characterPos, transitionPos);
         currentP->player.character.characterPos.y = y;
         return;
     }
