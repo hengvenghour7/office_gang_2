@@ -1,6 +1,8 @@
 #include "SCharacter.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <networkHelpers.h>
+#include <string.h>
 
 SCharacter createCharacter(int onlineID, SVector2 pos, bool isActive)
 {
@@ -38,7 +40,11 @@ PlayerSnapshot* retrievedCharacterSnapShop(SCharacter* character, double timeSta
         beforeTimeStamp = currentSnapshot->timeStamp;
         if ((i + 1) > HISTORY_SIZE) return currentSnapshot;
         afterTimeStamp = character->playerHistory.history[i + 1].timeStamp;
-        if (timeStamp < afterTimeStamp) return &character->playerHistory.history[i + 1];
+        // if (timeStamp > afterTimeStamp) return &character->playerHistory.history[i + 1];
+        if (timeStamp < afterTimeStamp && timeStamp >= currentSnapshot->timeStamp)
+        {
+            return &character->playerHistory.history[i];
+        }
     }
     return NULL;
 }
@@ -49,4 +55,27 @@ void updateCharacter(SCharacter* character, SVector2 pos, enum SCharacterState s
     character->pos = pos;
     character->characterState = state;
     character->characterDirection = direction;
+    
+}
+char* getCharacterSnapshotsAsString(SCharacter* character)
+{
+    PlayerHistory* PHistory = &character->playerHistory;
+    char* s = malloc(1024);
+    s[0] = '\0';
+    int i = 0;
+    while (i < HISTORY_SIZE)
+    {
+        PlayerSnapshot snapshot = PHistory->history[i];
+        addIntToString(s, snapshot.pos.x);
+        strcat(s, ",");
+        addIntToString(s, snapshot.pos.y);
+        strcat(s, ",");
+        addIntToString(s, snapshot.timeStamp);
+        if (i != HISTORY_SIZE - 1)
+        {
+            strcat(s, ",");
+        }
+        i++;
+    }
+    return s;
 }

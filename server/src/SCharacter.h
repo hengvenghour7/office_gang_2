@@ -40,5 +40,6 @@ SCharacter createCharacter(int onlineID, SVector2 pos, bool isActive);
 void recordCharacterSnapShot(SCharacter* character, PlayerSnapshot snapshot);
 PlayerSnapshot* retrievedCharacterSnapShop(SCharacter* character, double timeStamp);
 void updateCharacter(SCharacter* character, SVector2 pos, enum SCharacterState state, enum SCharacterDirection direction, double timeStamp);
+char* getCharacterSnapshotsAsString(SCharacter* character);
 
 #endif

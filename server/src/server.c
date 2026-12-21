@@ -41,6 +41,12 @@ int main (void) {
     bind(sockfd, servinfo->ai_addr, servinfo->ai_addrlen);
     int flags = fcntl(sockfd, F_GETFL, 0);
     fcntl(sockfd, F_SETFL, flags | O_NONBLOCK);
+
+    bool isWaitingRes = true;
+    double lastSendTime = getServerTime();
+    double arriveTime = getServerTime();
+    double latency = 0, check_time = 0;
+    
     while (1)
     {
         /* code */
@@ -49,15 +55,32 @@ int main (void) {
         double deltaTime = currentServerTime - lastServerTime;
         lastServerTime = currentServerTime;
         timeInterval += deltaTime;
+
+        
          
         addr_size = sizeof their_addr;
             int yes = 1;
             int bytes_sent;
-            recvfrom(sockfd, buf, 100 -1, 0,
+            
+
+            ssize_t received = recvfrom(sockfd, buf, 100 -1, 0,
                 (struct sockaddr *)&their_addr,
                 &addr_size
             );
-            
+            if (received > 0 && isWaitingRes)
+            {
+                arriveTime = getServerTime();
+
+                // printf("Last send: %.9f\n", lastSendTime);
+                // printf("Arrival:   %.9f\n", arriveTime);
+                // printf("Difference: %.9f\n", arriveTime - lastSendTime);
+
+                latency = (arriveTime - lastSendTime) * 0.5;
+                check_time = arriveTime - latency;
+                // printf("Latency: %.6f ms\n", latency * 1000.0);
+
+                isWaitingRes = false;
+            }
             if (strcmp(buf, "initial_connection") == 0) {
                 printf("new connection established\n");
                 addSPlayer(&game, onlineID);
@@ -86,8 +109,9 @@ int main (void) {
                 {
                     char* str = malloc(100);
                     strcpy(str, buf);
-                    printf("recieved dddd %s \n", buf);
+                    printf("recieved dddd %f \n", check_time);
                     char* myPtr = strtok(str, ",");
+                    
                     while (myPtr != NULL)
                     {
                             // printf("tt %f\n", timeInterval);
@@ -111,6 +135,11 @@ int main (void) {
                     (struct sockaddr *)&their_addr,
                     addr_size
                 );
+                if (!isWaitingRes)
+                {
+                    isWaitingRes = true;
+                }
+                lastSendTime = getServerTime();
                 // printf("dd %s \n", gameData2);
                 free(gameData2);
             }

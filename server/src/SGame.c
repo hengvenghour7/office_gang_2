@@ -62,19 +62,23 @@ void updateSPlayers(SGame* game, int onlineID, int x, int y, double timeStamp)
         p->pos.x = p->pos.x + x * 10;
         p->pos.y = p->pos.y + y * 10;
         i++;
-        // PlayerHistory* p_history = &p->playerHistory;
-        // p_history->currentIndex = p_history->currentIndex++;
-        // p_history->history[p_history->currentIndex] = 
-        // (PlayerSnapshot){
-        //     .pos = (SVector2){x, y}, 
-        //     .timeStamp = timeStamp
-        // };
-        // if (p_history->currentIndex > HISTORY_SIZE)
-        // {
-        //     p_history->currentIndex = 0;
-        // } else {
-        //     p_history->currentIndex = p_history->currentIndex++;
-        // }
-        printf("time stamp updated");
+        PlayerHistory* p_history = &p->playerHistory;
+        p_history->currentIndex = p_history->currentIndex + 1;
+        if (p_history->currentIndex >= HISTORY_SIZE)
+        {
+            printf("index is not increa");
+            p_history->currentIndex = 0;
+        }
+        p_history->history[p_history->currentIndex] = 
+        (PlayerSnapshot){
+            .pos = p->pos, 
+            .timeStamp = timeStamp
+        };
+        char* snapshotStr = getCharacterSnapshotsAsString(p);
+        printf("snapp %s \n", snapshotStr);
+        free(snapshotStr);
+        // printf("increase indexx \n");     
+        printf("time stamp updated %d \n", p_history->currentIndex);
+        
     }
 }
