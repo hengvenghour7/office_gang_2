@@ -11,6 +11,6 @@ typedef struct SGame {
 SGame createGame();
 void addSPlayer(SGame* game, int onlineID);
 char* getGameDataAsString(SGame* game);
-void updateSPlayers(SGame* game, int onlineID, int x, int y, double timeStamp);
+void updateSPlayers(SGame* game, int onlineID, int x, int y, int state, double timeStamp, double latency);
 
 #endif

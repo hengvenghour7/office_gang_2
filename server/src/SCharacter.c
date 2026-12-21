@@ -38,7 +38,7 @@ PlayerSnapshot* retrievedCharacterSnapShop(SCharacter* character, double timeSta
         PlayerSnapshot* currentSnapshot = &character->playerHistory.history[i];
         if (currentSnapshot->timeStamp == timeStamp) return currentSnapshot;
         beforeTimeStamp = currentSnapshot->timeStamp;
-        if ((i + 1) > HISTORY_SIZE) return currentSnapshot;
+        if ((i + 1) >= HISTORY_SIZE) return currentSnapshot;
         afterTimeStamp = character->playerHistory.history[i + 1].timeStamp;
         // if (timeStamp > afterTimeStamp) return &character->playerHistory.history[i + 1];
         if (timeStamp < afterTimeStamp && timeStamp >= currentSnapshot->timeStamp)

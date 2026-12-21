@@ -49,7 +49,7 @@ void addSPlayer(SGame* game, int onlineID)
         i++;
     }
 }
-void updateSPlayers(SGame* game, int onlineID, int x, int y, double timeStamp)
+void updateSPlayers(SGame* game, int onlineID, int x, int y, int state, double timeStamp, double latency)
 {
     int i = 0;
     while (i < MAX_PLAYERS)
@@ -74,6 +74,12 @@ void updateSPlayers(SGame* game, int onlineID, int x, int y, double timeStamp)
             .pos = p->pos, 
             .timeStamp = timeStamp
         };
+        if (state == 0)
+        {
+            printf("checking old record at ... %f \n", timeStamp);
+            PlayerSnapshot* checkSnapShot = retrievedCharacterSnapShop(p, timeStamp - latency);
+            printf("player location is %d %d at %f \n", checkSnapShot->pos.x, checkSnapShot->pos.y, checkSnapShot->timeStamp);
+        }
         char* snapshotStr = getCharacterSnapshotsAsString(p);
         printf("snapp %s \n", snapshotStr);
         free(snapshotStr);

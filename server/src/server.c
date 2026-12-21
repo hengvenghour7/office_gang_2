@@ -116,7 +116,8 @@ int main (void) {
                     {
                             // printf("tt %f\n", timeInterval);
                             timeInterval = 0.0;
-                            int temp_id, x, y;
+                            int temp_id, x, y, state;
+
                             temp_id = atoi(myPtr);
                             myPtr = strtok(NULL, ",");
                             if (myPtr == NULL) break;
@@ -125,7 +126,9 @@ int main (void) {
                             if (myPtr == NULL) break;
                             y = atoi(myPtr);
                             myPtr = strtok(NULL, ",");
-                            updateSPlayers(&game, temp_id, x, y, currentServerTime);
+                            state = atoi(myPtr);
+                            myPtr = strtok(NULL, ",");
+                            updateSPlayers(&game, temp_id, x, y, state, currentServerTime, latency);
                         }
                         // free(str);
                 }

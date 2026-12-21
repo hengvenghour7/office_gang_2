@@ -124,13 +124,22 @@ void playerTick(void* self, float deltaTime)
     {
         direction->y = 1;
     }
+    if (IsKeyDown(KEY_K))
+    {
+        player->character.characterState = Attacking;
+    } else {
+        player->character.characterState = Walking;
+    }   
     Vector2 normalizeDirection = Vector2Normalize(*direction);
     player->character.characterPos = Vector2Add(player->character.characterPos, normalizeDirection);
-    if (normalizeDirection.y != 0 || normalizeDirection.x != 0) {
+    if ((normalizeDirection.y != 0 || normalizeDirection.x != 0) && player->character.characterState != Attacking) {
         player->character.characterState = Walking;
     }
     else {
-        player->character.characterState = Idle;
+        if (player->character.characterState != Attacking)
+        {
+            player->character.characterState = Idle;
+        }
     }
 }
 char* getPlayerDataAsString(Player* player)
@@ -147,5 +156,7 @@ char* getPlayerDataAsString(Player* player)
     addIntToString(str, moveDirection.x);
     strcat(str, ",");
     addIntToString(str, moveDirection.y);
+    strcat(str, ",");
+    addIntToString(str, player->character.characterState);
     return str;
 }
