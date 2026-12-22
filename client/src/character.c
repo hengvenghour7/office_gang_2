@@ -46,10 +46,18 @@ void drawCharacter(void* self)
         (Vector2){0, 0}, 0, WHITE
     );
 };
-void drawOnlinePlayer(Player* player, OnlinePlayer* onlinePlayer)
+void drawOnlinePlayer(Player* player, OnlinePlayer* onlinePlayer, double deltaTime)
 {
+    bool isUpdateTime = false;
     Character* character = &onlinePlayer->player.character;
     Vector2 drawPos = Vector2Add(getPlayerPosForRender(player), character->characterPos);
+    character->updateTime += deltaTime;
+    if (character->updateTime > player->character.maxUpdateTime)
+    {
+        isUpdateTime = true;
+        character->updateTime = 0;
+    }
+    character->updateAnimation(character, isUpdateTime);
     DrawTexturePro(
         character->texture,
         (Rectangle) {character->currentColumn * character->cropWidth, character->row * character->cropHeight, character->cropWidth, character->cropHeight},

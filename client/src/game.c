@@ -46,7 +46,7 @@ void gameTick(void* self)
             {
                 if (game->otherPlayers[i].isActive)
                 {
-                    drawOnlinePlayer(&game->player, &game->otherPlayers[i]);
+                    drawOnlinePlayer(&game->player, &game->otherPlayers[i], deltaTime);
                 }
                 i++;
             }
@@ -139,7 +139,7 @@ void multiPlayerTick(Game* game)
     ServerPackage* serverPackage = &game->serverPackage;
     char* gameData = getGameDataAsString(game);
     int Bytessend = send(serverPackage->socketfd, gameData, 100 -1, 0);
-    printf("data %s \n", gameData);
+    // printf("data %s \n", gameData);
     free(gameData);
     
     int bytesReceived = recv(serverPackage->socketfd, serverPackage->buf, 100 -1, 0);
@@ -159,8 +159,11 @@ void multiPlayerTick(Game* game)
             if (myPtr == NULL) break;
             y = atoi(myPtr);
             myPtr = strtok(NULL, ",");
+            if (myPtr == NULL) break;
+            int state = atoi(myPtr);
+            myPtr = strtok(NULL, ",");
             addGamePlayer(game, temp_id, x, y);
-            updatePlayers(game, temp_id, x, y);
+            updatePlayers(game, temp_id, x, y, state);
             printf("jjkk %s\n",serverPackage->buf);
         }
         // printf("%s\n", str);
@@ -197,13 +200,14 @@ void addGamePlayer(Game* game, int onlineID, int x, int y)
         i++;
     }
 }
-void updatePlayers(Game* game, int onlineID, int x, int y)
+void updatePlayers(Game* game, int onlineID, int x, int y, enum CharacterState state)
 {
     if (game->player.onlineID == onlineID)
     {
         game->player.character.onlineTargetPos = (Vector2){x, y};
         Vector2 transitionPos = Vector2Scale(Vector2Subtract(game->player.character.onlineTargetPos, game->player.character.characterPos), 0.1);
         game->player.character.characterPos = Vector2Add(game->player.character.characterPos, transitionPos);
+        game->player.character.characterState = state;
         // game->player.character.characterPos.x = x;
         // game->player.character.characterPos.y = y;
         return;
@@ -220,6 +224,7 @@ void updatePlayers(Game* game, int onlineID, int x, int y)
         Vector2 transitionPos = Vector2Scale(Vector2Subtract(currentP->player.character.onlineTargetPos, currentP->player.character.characterPos), 0.1);
         currentP->player.character.characterPos = Vector2Add(currentP->player.character.characterPos, transitionPos);
         currentP->player.character.characterPos.y = y;
+        currentP->player.character.characterState = state;
         return;
     }
 }

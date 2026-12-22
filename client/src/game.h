@@ -42,4 +42,4 @@ void multiPlayerTick(Game* game);
 void endMultiplayer(Game* game);
 char * getGameDataAsString(Game* game);
 void addGamePlayer(Game* game, int onlineID, int x, int y);
-void updatePlayers(Game* game, int onlineID, int x, int y);
+void updatePlayers(Game* game, int onlineID, int x, int y, enum CharacterState state);

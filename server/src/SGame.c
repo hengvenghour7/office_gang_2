@@ -32,6 +32,8 @@ char* getGameDataAsString(SGame* game)
         strcat(s, ",");
         addIntToString(s, p->pos.y);
         strcat(s, ",");
+        addIntToString(s, p->characterState);
+        strcat(s, ",");
         index++;
     }
     return s;
@@ -66,7 +68,7 @@ void updateSPlayers(SGame* game, int onlineID, int x, int y, int state, double t
         p_history->currentIndex = p_history->currentIndex + 1;
         if (p_history->currentIndex >= HISTORY_SIZE)
         {
-            printf("index is not increa");
+            // printf("index is not increa");
             p_history->currentIndex = 0;
         }
         p_history->history[p_history->currentIndex] = 
@@ -74,17 +76,18 @@ void updateSPlayers(SGame* game, int onlineID, int x, int y, int state, double t
             .pos = p->pos, 
             .timeStamp = timeStamp
         };
+        p->characterState = state;
         if (state == 0)
         {
-            printf("checking old record at ... %f \n", timeStamp);
+            // printf("checking old record at ... %f \n", timeStamp);
             PlayerSnapshot* checkSnapShot = retrievedCharacterSnapShop(p, timeStamp - latency);
-            printf("player location is %d %d at %f \n", checkSnapShot->pos.x, checkSnapShot->pos.y, checkSnapShot->timeStamp);
+            // printf("player location is %d %d at %f \n", checkSnapShot->pos.x, checkSnapShot->pos.y, checkSnapShot->timeStamp);
         }
         char* snapshotStr = getCharacterSnapshotsAsString(p);
-        printf("snapp %s \n", snapshotStr);
+        // printf("snapp %s \n", snapshotStr);
         free(snapshotStr);
         // printf("increase indexx \n");     
-        printf("time stamp updated %d \n", p_history->currentIndex);
+        // printf("time stamp updated %d \n", p_history->currentIndex);
         
     }
 }

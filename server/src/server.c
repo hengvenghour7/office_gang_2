@@ -14,12 +14,33 @@
 #include "SGame.h"
 #include "STime.h"
 
+#include <pthread.h>
+
 int status;
 struct addrinfo hints;
 struct addrinfo *servinfo;
 struct sockaddr_storage their_addr;
 socklen_t addr_size;
 double timeInterval = 1/60;
+
+void* foo(void* arg)
+{
+    while (true)
+    {
+        /* code */
+        printf("Thread is running\n");
+    }
+    
+    return NULL;
+}
+void* func2(void* arg)
+{
+    while (true)
+    {
+        printf("thread 2 %s\n", (char*)arg);
+    }
+    
+}
 
 int main (void) {
 
@@ -29,6 +50,13 @@ int main (void) {
     char buf[100];
     int onlineID = 1;
     double lastServerTime = getServerTime();
+
+    // pthread_t thread_1;
+    // pthread_t thread_2;
+
+    // pthread_create(&thread_1, NULL, foo, NULL);
+    // pthread_create(&thread_2, NULL, func2, "my man is dumb");
+    // pthread_join(thread_1, NULL);
 
     SGame game = createGame();
 
@@ -109,7 +137,7 @@ int main (void) {
                 {
                     char* str = malloc(100);
                     strcpy(str, buf);
-                    printf("recieved dddd %f \n", check_time);
+                    printf("recieved dddd %s \n", buf);
                     char* myPtr = strtok(str, ",");
                     
                     while (myPtr != NULL)
